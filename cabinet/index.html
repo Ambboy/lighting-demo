@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#171613"><link rel="icon" href="data:,"><title>Автоматика · Пространства</title>
+<style>
+:root{color-scheme:dark;background:#151411;color:#fff8ee;font:15px 'Helvetica Neue',Arial,'DejaVu Sans',sans-serif;--top:max(env(safe-area-inset-top),clamp(22px,3.8vh,53px))}body{height:100dvh;margin:0;overflow:hidden}main,iframe{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0}iframe{display:block;opacity:0;pointer-events:none;transition:opacity .42s ease-in-out;background:#141411}iframe.show{opacity:1;pointer-events:auto}
+#rooms{position:fixed;z-index:5;top:var(--top);left:50%;transform:translateX(-50%);display:flex;padding:3px;background:#19191773;box-shadow:0 6px 26px #10090524,inset 0 1px 0 #fff8df12;border-radius:32px;border:1px solid #fff4da38;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);isolation:isolate}
+#rooms:before{content:'';position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);background:#ffead1f2;box-shadow:0 2px 6px #16090325;border-radius:26px;transition:transform .39s cubic-bezier(.2,.8,.2,1);z-index:-1}
+#rooms[data-active=pool]:before{transform:translateX(100%)}a{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;min-height:44px;width:126px;touch-action:manipulation;letter-spacing:-.15px;font-weight:500;gap:8px;transition:color .25s;border-radius:30px;-webkit-tap-highlight-color:transparent}a[aria-current]{color:#2e2117}a:not([aria-current]):hover{background:#ffeed418}a:focus-visible,button:focus-visible{outline:2px solid #ffcfa4}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:24px;padding:12px 20px;background:#1a1b1acc;white-space:nowrap;z-index:6}button{font:inherit;cursor:pointer;background:#ffead1;color:#2e2117;min-height:44px;border:0;border-radius:24px;padding:0 14px;margin-left:12px}#rooms[aria-busy=true]:after{content:'';position:absolute;bottom:-6px;left:22%;height:2px;width:56%;background:#ffdaaa;animation:wait 1s alternate infinite}@keyframes wait{from{transform:scaleX(.2)}to{transform:scaleX(1)}}
+@media(max-width:850px){a{font-size:14px;width:112px}#rooms{top:max(env(safe-area-inset-top),22px)}}
+@media(max-width:680px) and (orientation:portrait){#rooms{top:calc(max(17px,env(safe-area-inset-top)) + 74px)}a{width:110px;font-size:14px}#rooms{padding:3px}#msg{font-size:13px}}
+@media(max-height:520px){#rooms{top:max(9px,env(safe-area-inset-top))}a{width:108px;font-size:13px}}
+@media(max-width:570px) and (orientation:landscape){a{width:87px}svg{display:none}}
+@media(max-width:410px) and (orientation:landscape){#rooms{top:62px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#rooms[data-active=bedroom]:before{transform:translateX(200%)}
+@media(max-width:700px){#rooms a{width:min(30vw,100px)}}@media(max-width:365px),(max-width:640px) and (orientation:landscape){#rooms svg{display:none}#rooms a{font-size:13px;width:min(30vw,84px)}}
+#rooms:before{width:calc((100% - 6px)/6)}#rooms[data-active=restaurant]:before{transform:translateX(300%)}#rooms[data-active=estate]:before{transform:translateX(400%)}#rooms[data-active=cabinet]:before{transform:translateX(500%)}#rooms a{width:clamp(94px,8.9vw,128px);gap:6px;min-height:44px}#rooms svg{display:block;flex:none}@media(max-width:1180px){#rooms a{width:9.6vw;flex-direction:column;gap:2px;font-size:11px}#rooms svg{width:17px;height:17px}}@media(max-width:880px){#rooms a{font-size:0;gap:0;width:clamp(43px,8vw,60px)}#rooms svg{width:21px;height:21px}}@media(max-width:680px) and (orientation:portrait){#rooms a{width:min(15.7vw,68px)}#rooms{top:max(env(safe-area-inset-top) + 72px,78px)}}@media(max-height:520px){#rooms a{width:min(8.7vw,64px);font-size:0;gap:0}}@media(max-width:600px) and (orientation:landscape){#rooms a{width:8vw}}@media(max-width:410px) and (orientation:landscape){#rooms{top:55px}#rooms a{width:14vw}}@media(min-aspect-ratio:1.21){body[data-room=cabinet] #rooms{top:12px;left:auto;right:2%;transform:none}body[data-room=cabinet] #rooms a{font-size:0;gap:0;width:clamp(38px,4.2vw,58px)}body[data-room=cabinet] #rooms{left:2%;right:auto}body[data-room=cabinet] #rooms svg{width:20px;height:20px}}</style></head>
+<body><main id="stage"></main>
+<nav id="rooms" aria-label="Пространства" data-active="cabinet">
+<a id="living" href="../"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11V7q0-3 3-3h8q3 0 3 3v4 M5 19v2m14-2v2 M6 15h12v-3a2 2 0 0 1 4 0v5q0 2-2 2H4q-2 0-2-2v-5a2 2 0 0 1 4 0z"/></svg>Гостиная</a>
+<a id="pool" href="../pool/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 16q2 2 5 0t5 0 5 0 5 0 M2 20q2 2 5 0t5 0 5 0 5 0 M7 13V5a2 2 0 0 1 4 0 M15 13V5a2 2 0 0 1 4 0 M7 8h8m-8 4h8"/></svg>Бассейн</a><a id="bedroom" href="../bedroom/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 19V5m0 9h20v5M5 11h5V8H5zM13 14V8h6q3 0 3 3v3"/></svg>Спальня</a><a id="restaurant" href="../restaurant/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3v6q0 4 4 4t4-4V3M8 3v18M20 21V3q-5 3-5 11h5"/></svg>Ресторан</a><a id="estate" href="../estate/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8M5 10v11h5v-7h4v7h5V10"/></svg>Дом</a><a id="cabinet" href="../cabinet/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 2h16v20H4zM12 2v20M9 10v4m6-4v4"/></svg>Шкаф</a></nav>
+<div id="msg"><span>Загрузка…</span><button hidden>Повторить</button></div><script>
+(()=>{'use strict';const $=i=>document.getElementById(i),nav=$('rooms'),stage=$('stage'),msg=$('msg'),retry=msg.querySelector('button'),base=new URL('../',location.href);
+const rooms={living:'Гостиная',pool:'Бассейн и SPA',bedroom:'Спальня',restaurant:'Ресторан',estate:'Загородный дом',cabinet:'Шкаф автоматики'},motions=matchMedia('(prefers-reduced-motion: reduce)'),memo={};let active=null,queued=null;
+const fromURL=()=>Object.keys(rooms).find(id=>new URL($(id).href).pathname===location.pathname.replace(/index[.]html$/,''))||'living';
+function highlight(room){nav.dataset.active=room;for(let a of nav.children){if(a.id===room)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+function stop(){if(!queued)return;clearTimeout(queued.timer);queued.frame.remove();queued=null;nav.removeAttribute('aria-busy')}
+function change(id,write=false){stop();msg.hidden=true;highlight(id);if(active?.id===id){if(write&&fromURL()!==id)history.pushState(null,'',$(id).href);return}
+ const f=document.createElement('iframe');f.title=rooms[id];f.inert=true;f.src=new URL('rooms/'+id+'.html',base).href;
+ function fail(){if(queued?.frame!==f)return;stop();highlight(active?.id||id);msg.hidden=false;msg.firstChild.textContent='Не удалось загрузить';retry.hidden=false;retry.onclick=()=>change(id,write)}
+ queued={frame:f,timer:setTimeout(fail,25000)};nav.setAttribute('aria-busy','true');if(!active){msg.hidden=false;retry.hidden=true;msg.firstChild.textContent='Загрузка…'}
+ f.onerror=fail;f.onload=()=>{if(queued?.frame!==f)return;const doc=f.contentDocument,w=f.contentWindow;if(!doc?.querySelector('canvas')&&!doc?.querySelector('#winter'))return fail();
+ function show(){if(queued?.frame!==f)return;if(!doc.body.classList.contains('ready')){w.requestAnimationFrame(show);return}
+ clearTimeout(queued.timer);queued=null;msg.hidden=true;nav.removeAttribute('aria-busy');const old=active;
+ if(old){memo[old.id]=old.frame.contentWindow.roomState.save();old.frame.inert=true;old.frame.style.pointerEvents='none'}
+ if(memo[id])w.roomState.load(memo[id]);if(write&&fromURL()!==id)history.pushState(null,'',$(id).href);
+ active={id,frame:f};document.body.dataset.room=id;document.title='Автоматика · '+rooms[id];f.inert=false;
+ if(!old)f.style.transition='none';f.getBoundingClientRect();f.classList.add('show');if(old)setTimeout(()=>old.frame.remove(),motions.matches?0:450);
+ }
+ show()};stage.append(f)
+}
+for(let a of nav.children){a.href=a.href;a.title=rooms[a.id];a.setAttribute('aria-label',rooms[a.id])}
+for(let a of nav.children)a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;e.preventDefault();change(a.id,true)};
+window.onpopstate=()=>change(fromURL());change(fromURL());})();
+</script></body></html>
