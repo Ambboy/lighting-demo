@@ -10,21 +10,51 @@ function fit(){scale=Math.max(innerWidth/836,innerHeight/470.5);c.style.width=83
 onresize=fit;fit();c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag!=null){focus+=(drag-e.clientX)/scale;drag=e.clientX;fit()}};c.onlostpointercapture=()=>drag=null;
 g.scale(2,2);let angle=0,frame;
 function swing(){cancelAnimationFrame(frame);let start=angle,end=Number(open),t0=performance.now();
-function tick(t){let u=Math.min(1,Math.max(0,t-t0)/Math.max(1,1100*Math.abs(end-start)));if(matchMedia('(prefers-reduced-motion: reduce)').matches)u=1;
-angle=start+(end-start)*u*u*(3-2*u);draw();if(u<1)frame=requestAnimationFrame(tick)}tick(t0)}
-function sash(){if(!angle)return;
-g.save();g.scale(.5,.5);
-// Remove the stationary handle, leaving the view in the camera plane.
-g.drawImage(im,1322,415,19,60,1303,415,19,60);
-const a=angle*.91,z=Math.sin(a),s=1/(1-.15*z),R=1534,L=R-239*Math.cos(a)*s,T=470-368*s,B=470+196*s;
-function poly(color,...p){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=color;g.fill()}
-let gleam=g.createLinearGradient(L,160,R,220);[0,.35,.48,.86,1].forEach((x,i)=>gleam.addColorStop(x,`rgba(225,237,245,${z*[.085,.024,.061,.019,.054][i]})`));
-poly(gleam,L,T,R,102,R,666,L,B);
-poly('#211912',L,T-6,R,96,R,109,L,T+8);poly('#181311',L,B-8,R,659,R,673,L,B+7);
-poly('#87694b',L,T+6,R,107,R,108,L,T+8);poly('#665343',L,B-8,R,658,R,660,L,B-6);
-g.fillStyle='#100e0d';g.fillRect(1528,97,11,576);
-let w=8*Math.cos(a),e=12*z;g.fillStyle='#130f0d';g.fillRect(L-w,T-6,2*w,B-T+13);g.fillStyle='#49392d';g.fillRect(L-w-e,T-6,e,B-T+13);g.fillStyle='#af8861';g.fillRect(L-w-e,T-6,1.3,B-T+13);
-g.translate(L,470-49*s);g.scale(s,s);g.lineCap='round';for(let [k,col] of [[8,'#180f09'],[4,'#604633'],[1,'#c7a781']]){g.strokeStyle=col;g.lineWidth=k;g.beginPath();g.moveTo(0,0);g.lineTo(22-10*z,0);g.lineTo(22-10*z,48);g.stroke();g.translate(-.7,-.7)}g.restore()}
+function tick(t){let u=Math.min(1,Math.max(0,t-t0)/Math.max(1,1490*Math.abs(end-start)));if(matchMedia('(prefers-reduced-motion: reduce)').matches)u=1;
+angle=start+(end-start)*u*u*u*(10-15*u+6*u*u);draw();if(u<1)frame=requestAnimationFrame(tick)}tick(t0)}
+// World coordinates at the glazing plane, in master-image pixels.
+// Local u runs from the hinge towards the latch; h is depth into the room.
+const project=(u,y,h=0)=>{
+ const a=angle*0.80,cos=Math.cos(a),sin=Math.sin(a),z=u*sin+h*cos;
+ const k=2070/(2070-z);
+ return [836+(698-u*cos+h*sin)*k,470+(y-470)*k];
+};
+function sash(){
+ g.save();g.scale(.5,.5);
+ // Reconstruct the fixed recess and the lake behind the baked-in handle once per redraw.
+ g.drawImage(im,1323,409,21,68,1302,409,21,68);
+ g.drawImage(im,1305,111,5,546,1293,111,11,546);
+ g.drawImage(im,1324,409,6,68,1293,409,11,68);
+ g.fillStyle='#100c09';g.fillRect(1291,97,3,571);
+ g.fillStyle='#694d34';g.fillRect(1293,107,1,550);
+ function path(col,...points){g.beginPath();for(let point of points)g.lineTo(...point);g.closePath();g.fillStyle=col;g.fill()}
+ const P=project;
+ function face(u,v,y,Y,col,h=0){path(col,P(u,y,h),P(v,y,h),P(v,Y,h),P(u,Y,h))}
+ function side(u,y,Y,a,b,col){path(col,P(u,y,a),P(u,y,b),P(u,Y,b),P(u,Y,a))}
+ // Glass: only the reflected light moves. The landscape stays in the camera plane.
+ let grad=g.createLinearGradient(...P(239,180),...P(0,248));
+ for(let [t,k] of [[0,.09],[.30,.017],[.49,.067],[.53,.042],[1,.018]])grad.addColorStop(t,`rgba(230,239,250,${angle*k})`);
+ face(238,2,100,664,grad);
+ // Reveal the return of the extrusion on the free edge and under the top rail.
+ for(let [a,b,col] of [[-13,-10,'#211b15'],[-10,-8,'#765739'],[-8,-5,'#281f16'],[-5,-2,'#48382a'],[-2,0,'#1c150f']])side(240,97,666,a,b,col);
+ path('#443324',P(240,109,-12),P(0,109,-12),P(0,109),P(240,109));
+ face(240,0,97,110,'#100d09');face(240,0,657,666,'#15110d');
+ face(239,1,108,109,'#3b2b1d');face(239,1,657,658,'#6b5036');
+ face(240,230,97,666,'#1b140f');face(240,238.7,97,666,'#0b0806');face(231,230,109,657,'#543f29');
+ face(7,0,97,666,'#0f0b09');face(7,6,110,657,'#533e28');
+ // Pivot pins belong to the jamb and do not move.
+ for(let y of [145,586]){g.fillStyle='#15100c';g.fillRect(1531,y,5,27);g.fillStyle='#594634';g.fillRect(1532,y+1,1,25)}
+ // Solid bronze handle. One constant profile and mounting depth, including at rest.
+ face(239,232,413,429,'#0e0a07');face(238,237,414,428,'#30241a');
+ const H=(u,y)=>P(u,y,11);
+ path('#130e09',P(236,417),H(236,417),H(236,424),P(236,424));
+ g.lineJoin='round';g.lineCap='butt';
+ for(let [du,dy,width,col] of [[0,0,6,'#110d09'],[.3,-.25,4.2,'#2e2117'],[1.4,-1.3,1,'#60462f']]){
+  let A=H(236+du,420+dy),B=H(220+du,420+dy),C=H(220+du,470+dy);
+  g.strokeStyle=col;g.lineWidth=width*(C[1]-B[1])/50;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.stroke();
+ }
+ g.restore()
+}
 function draw(){g.drawImage(im,0,0,836,470.5);sash();
 let d=272*(1-q);g.save();g.beginPath();g.moveTo(178,38);g.lineTo(827,38);g.lineTo(827,342);g.lineTo(326,339);g.lineTo(318,318);g.lineTo(300,311);g.lineTo(178,305);g.closePath();g.clip();
 for(let side of [-1,1]){g.save();g.translate(side<0?229:773,0);g.scale(-side,1);g.beginPath();g.rect(0,37,d+.2,306);g.clip();for(let x=0,i=0;x<d;i++){let width=(56+12*Math.sin(i*3.6))*(1.55-.55*q);g.save();g.translate(x+(i%2?width:0),0);g.scale(i%2?-1:1,1);g.drawImage(im,1550,76,98,608,0,38,width+1,304);g.restore();x+=width}g.fillStyle='rgba(20,12,8,.27)';g.fillRect(d-2,38,2,304);g.restore()}g.restore();
